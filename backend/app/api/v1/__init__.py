@@ -6,6 +6,7 @@ from app.api.v1.admin import router as admin_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.catalog import router as catalog_router
 from app.api.v1.orders import router as orders_router
+from app.api.v1.policies import router as policies_router
 from app.api.v1.reasons import router as reasons_router
 
 api_v1_router = APIRouter()
@@ -13,4 +14,5 @@ api_v1_router.include_router(auth_router)
 api_v1_router.include_router(admin_router)
 api_v1_router.include_router(catalog_router)
 api_v1_router.include_router(orders_router)
+api_v1_router.include_router(policies_router)
 api_v1_router.include_router(reasons_router)
