@@ -15,6 +15,10 @@ from app.schemas.analytics import (
     get_analytics_filters,
 )
 from app.services.analytics_filters import get_filter_options
+from app.services.customer_intelligence import (
+    compute_customer_intelligence,
+    get_customer_return_history,
+)
 from app.services.product_analytics import compute_product_analytics, get_product_drilldown
 from app.services.reason_analytics import compute_reason_analytics
 
@@ -54,3 +58,21 @@ def read_product_drilldown(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return get_product_drilldown(db, product_id)
+
+
+@router.get("/customers")
+def read_customer_intelligence(
+    filters: AnalyticsFilterParams = Depends(get_analytics_filters),
+    current_user: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return compute_customer_intelligence(db, viewer=current_user, filters=filters)
+
+
+@router.get("/customers/{customer_id}")
+def read_customer_history(
+    customer_id: uuid.UUID,
+    current_user: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return get_customer_return_history(db, customer_id, viewer=current_user)
