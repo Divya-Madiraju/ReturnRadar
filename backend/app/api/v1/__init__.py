@@ -18,6 +18,7 @@ from app.api.v1.orders import router as orders_router
 from app.api.v1.policies import router as policies_router
 from app.api.v1.reasons import router as reasons_router
 from app.api.v1.recommendations import router as recommendations_router
+from app.api.v1.reports import router as reports_router
 from app.api.v1.returns import router as returns_router
 from app.api.v1.risk import router as risk_router
 from app.api.v1.root_causes import router as root_causes_router
@@ -39,6 +40,7 @@ api_v1_router.include_router(orders_router)
 api_v1_router.include_router(policies_router)
 api_v1_router.include_router(reasons_router)
 api_v1_router.include_router(recommendations_router)
+api_v1_router.include_router(reports_router)
 api_v1_router.include_router(returns_router)
 api_v1_router.include_router(risk_router)
 api_v1_router.include_router(root_causes_router)
