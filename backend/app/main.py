@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1 import api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, correlation_id_var, get_logger
 
@@ -67,6 +68,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "version": settings.app_version,
             "environment": settings.environment,
         }
+
+    app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
 
     return app
 

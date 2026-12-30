@@ -1,5 +1,6 @@
 """Role-based access control, permission matrix, FastAPI dependencies, and PII masking."""
 
+import uuid
 from collections.abc import Callable
 from typing import Any
 
@@ -135,10 +136,11 @@ def get_current_user(
         )
     try:
         payload = decode_token(credentials.credentials, expected_type="access")
-    except InvalidTokenError as exc:
+        user_id = uuid.UUID(payload.sub)
+    except (InvalidTokenError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(exc),
+            detail="Invalid authentication token",
         ) from exc
 
     stmt = (
@@ -148,7 +150,7 @@ def get_current_user(
             .selectinload(Role.role_permissions)
             .selectinload(RolePermission.permission)
         )
-        .where(User.id == payload.sub)
+        .where(User.id == user_id)
     )
     user = db.scalar(stmt)
     if user is None or not user.is_active:
