@@ -23,7 +23,11 @@ from app.schemas.catalog import (
     WarehouseCreate,
     WarehouseOut,
 )
-from app.services import catalog_service
+from app.services import catalog_service, inventory_recovery_service
+from app.services.inventory_recovery_service import (
+    InventoryRecoveryRequest,
+    InventoryRecoveryResponse,
+)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -145,3 +149,12 @@ def put_inventory(
     db: Session = Depends(get_db),
 ) -> InventoryOut:
     return catalog_service.upsert_inventory(db, payload)
+
+
+@router.post("/inventory/recover", response_model=InventoryRecoveryResponse)
+def recover_inventory(
+    payload: InventoryRecoveryRequest,
+    actor: User = Depends(require_permissions("inspections:write")),
+    db: Session = Depends(get_db),
+) -> InventoryRecoveryResponse:
+    return inventory_recovery_service.apply_inventory_recovery(db, payload=payload, actor=actor)
