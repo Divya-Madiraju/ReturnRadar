@@ -3,7 +3,7 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -22,6 +22,7 @@ from app.services.customer_intelligence import (
 from app.services.product_analytics import compute_product_analytics, get_product_drilldown
 from app.services.reason_analytics import compute_reason_analytics
 from app.services.supplier_analytics import compute_supplier_analytics, get_supplier_detail
+from app.services.trend_analytics import compute_trend_analytics
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -95,3 +96,13 @@ def read_supplier_detail(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return get_supplier_detail(db, supplier_id)
+
+
+@router.get("/trends")
+def read_trend_analytics(
+    granularity: str = Query(default="monthly", pattern="^(daily|weekly|monthly)$"),
+    filters: AnalyticsFilterParams = Depends(get_analytics_filters),
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return compute_trend_analytics(db, filters=filters, granularity=granularity)
