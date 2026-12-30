@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, correlation_id_var, get_logger
+from app.core.rate_limit import RateLimiter, RateLimitMiddleware
 
 logger = get_logger("returnradar.app")
 
@@ -44,6 +45,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+    )
+    app.add_middleware(
+        RateLimitMiddleware,
+        limiter=RateLimiter(limit_per_minute=settings.rate_limit_per_minute),
     )
 
     @app.middleware("http")
