@@ -10,13 +10,17 @@ from app.core.pagination import PageParams, PaginatedResponse
 from app.core.rbac import require_permissions
 from app.models.auth import User
 from app.schemas.returns import (
+    ExchangeCreate,
+    ExchangeOut,
     RefundCreate,
     RefundOut,
+    ReplacementCreate,
+    ReplacementOut,
     ReturnRequestCreate,
     ReturnRequestOut,
     ReturnStatusTransition,
 )
-from app.services import refund_service, return_service
+from app.services import refund_service, resolution_service, return_service
 
 router = APIRouter(prefix="/returns", tags=["returns"])
 
@@ -90,3 +94,45 @@ def post_return_refund(
     db: Session = Depends(get_db),
 ) -> RefundOut:
     return refund_service.process_refund(db, return_id=return_id, payload=payload, actor=actor)
+
+
+@router.get("/{return_id}/replacements", response_model=list[ReplacementOut])
+def get_return_replacements(
+    return_id: uuid.UUID,
+    _: User = Depends(require_permissions("returns:read")),
+    db: Session = Depends(get_db),
+) -> list[ReplacementOut]:
+    return resolution_service.list_replacements(db, return_id=return_id)
+
+
+@router.post("/{return_id}/replacements", response_model=ReplacementOut, status_code=201)
+def post_return_replacement(
+    return_id: uuid.UUID,
+    payload: ReplacementCreate,
+    actor: User = Depends(require_permissions("returns:approve")),
+    db: Session = Depends(get_db),
+) -> ReplacementOut:
+    return resolution_service.create_replacement(
+        db, return_id=return_id, payload=payload, actor=actor
+    )
+
+
+@router.get("/{return_id}/exchanges", response_model=list[ExchangeOut])
+def get_return_exchanges(
+    return_id: uuid.UUID,
+    _: User = Depends(require_permissions("returns:read")),
+    db: Session = Depends(get_db),
+) -> list[ExchangeOut]:
+    return resolution_service.list_exchanges(db, return_id=return_id)
+
+
+@router.post("/{return_id}/exchanges", response_model=ExchangeOut, status_code=201)
+def post_return_exchange(
+    return_id: uuid.UUID,
+    payload: ExchangeCreate,
+    actor: User = Depends(require_permissions("returns:approve")),
+    db: Session = Depends(get_db),
+) -> ExchangeOut:
+    return resolution_service.create_exchange(
+        db, return_id=return_id, payload=payload, actor=actor
+    )
