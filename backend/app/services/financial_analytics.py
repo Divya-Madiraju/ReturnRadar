@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Product, ProductCategory
-from app.models.operations import ReturnShipment
+from app.models.operations import ProductInspection, ReturnShipment
 from app.models.orders import Order, OrderItem
 from app.models.returns import Refund, Replacement, ReturnItem, ReturnReason, ReturnRequest
 from app.schemas.analytics import AnalyticsFilterParams
@@ -40,6 +40,7 @@ def compute_financial_analytics(
         select(
             ReturnRequest.id.label("ret_id"),
             ReturnRequest.requested_at,
+            ReturnItem.id.label("item_id"),
             ReturnItem.product_id,
             ReturnItem.quantity,
             ReturnItem.unit_price,
@@ -60,10 +61,21 @@ def compute_financial_analytics(
     ret_rows = db.execute(ret_stmt).all()
 
     matched_ret_ids = {r.ret_id for r in ret_rows}
+    matched_item_ids = {r.item_id for r in ret_rows}
+
+    insp_by_item: dict[Any, ProductInspection] = {}
+    if matched_item_ids:
+        for insp in db.scalars(
+            select(ProductInspection)
+            .where(ProductInspection.return_item_id.in_(matched_item_ids))
+            .order_by(ProductInspection.inspected_at.asc())
+        ).all():
+            insp_by_item[insp.return_item_id] = insp
 
     total_returned_value = 0.0
     recoverable_value = 0.0
     item_proc_cost = 0.0
+    disposition_totals: dict[str, float] = defaultdict(float)
     cat_fin: dict[str, dict[str, float]] = defaultdict(
         lambda: {"returned_value": 0.0, "recovery": 0.0, "processing": 0.0}
     )
@@ -72,8 +84,17 @@ def compute_financial_analytics(
     for row in ret_rows:
         qty = int(row.quantity)
         val = float(row.unit_price) * qty
-        rec = float(row.recovery_value)
+        insp_rec = insp_by_item.get(row.item_id)
+        rec = (
+            float(insp_rec.recovery_estimate)
+            if insp_rec is not None
+            else float(row.recovery_value)
+        )
         proc = float(row.processing_cost)
+        if insp_rec is not None:
+            disposition_totals[insp_rec.qc_decision] += rec
+        else:
+            disposition_totals["estimated_uninspected"] += rec
 
         total_returned_value += val
         recoverable_value += rec
@@ -212,6 +233,7 @@ def compute_financial_analytics(
         },
         "category_breakdown": category_breakdown,
         "product_breakdown": product_breakdown[:20],
+        "recovery_by_disposition": {k: round(v, 2) for k, v in sorted(disposition_totals.items())},
     }
 
 
