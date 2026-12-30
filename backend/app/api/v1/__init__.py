@@ -8,6 +8,7 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.catalog import router as catalog_router
 from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.inspections import router as inspections_router
+from app.api.v1.logistics import router as logistics_router
 from app.api.v1.orders import router as orders_router
 from app.api.v1.policies import router as policies_router
 from app.api.v1.reasons import router as reasons_router
@@ -20,6 +21,7 @@ api_v1_router.include_router(analytics_router)
 api_v1_router.include_router(catalog_router)
 api_v1_router.include_router(dashboard_router)
 api_v1_router.include_router(inspections_router)
+api_v1_router.include_router(logistics_router)
 api_v1_router.include_router(orders_router)
 api_v1_router.include_router(policies_router)
 api_v1_router.include_router(reasons_router)
