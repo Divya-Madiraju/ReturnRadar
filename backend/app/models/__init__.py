@@ -3,6 +3,17 @@
 from app.core.database import Base
 from app.models.auth import AuditLog, Permission, Role, RolePermission, User
 from app.models.catalog import Brand, Inventory, Product, ProductCategory, Supplier, Warehouse
+from app.models.intelligence import (
+    AnomalyRecord,
+    CustomerFeedback,
+    ForecastingResult,
+    MLPrediction,
+    Notification,
+    ProductReview,
+    Recommendation,
+    RiskAssessment,
+    WorkflowExecution,
+)
 from app.models.operations import (
     PolicyVersion,
     PolicyViolation,
@@ -22,12 +33,17 @@ from app.models.returns import (
 )
 
 __all__ = [
+    "AnomalyRecord",
     "AuditLog",
     "Base",
     "Brand",
     "Customer",
+    "CustomerFeedback",
     "Exchange",
+    "ForecastingResult",
     "Inventory",
+    "MLPrediction",
+    "Notification",
     "Order",
     "OrderItem",
     "Permission",
@@ -37,6 +53,8 @@ __all__ = [
     "ProductCategory",
     "ProductDefect",
     "ProductInspection",
+    "ProductReview",
+    "Recommendation",
     "Refund",
     "Replacement",
     "ReturnItem",
@@ -44,9 +62,11 @@ __all__ = [
     "ReturnReason",
     "ReturnRequest",
     "ReturnShipment",
+    "RiskAssessment",
     "Role",
     "RolePermission",
     "Supplier",
     "User",
     "Warehouse",
+    "WorkflowExecution",
 ]
