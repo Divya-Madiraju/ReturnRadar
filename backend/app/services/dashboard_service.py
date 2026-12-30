@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import distinct, func, select
 from sqlalchemy.orm import Session
 
+from app.ml.forecasting_engine import generate_return_forecast
 from app.models.auth import User
 from app.models.catalog import Product
 from app.models.intelligence import ForecastingResult
@@ -120,6 +121,8 @@ def compute_overview_dashboard(
         recent_30 = trends_data["period_comparison"]["current_30d_returned"]
         predicted_volume = round(float(recent_30) * 1.04, 1)
 
+    fc_monthly = generate_return_forecast(db, granularity="monthly", horizon=3, persist=False)
+
     gross_ret_val = round(float(ret_row.gross_returned_value or 0.0), 2)
     rec_val = round(float(ret_row.recovery_value or 0.0), 2)
     proc_cost = round(float(ret_row.processing_cost or 0.0), 2)
@@ -152,5 +155,6 @@ def compute_overview_dashboard(
                 "processing_cost": proc_cost,
                 "net_economic_impact": net_impact,
             },
+            "actual_vs_predicted": fc_monthly["actual_vs_predicted"],
         },
     }
