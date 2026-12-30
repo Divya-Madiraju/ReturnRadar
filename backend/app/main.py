@@ -1,0 +1,74 @@
+"""FastAPI application entry point for ReturnRadar."""
+
+import uuid
+from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import Settings, get_settings
+from app.core.logging import configure_logging, correlation_id_var, get_logger
+
+logger = get_logger("returnradar.app")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize application runtime directories and logging on startup."""
+    settings = get_settings()
+    configure_logging("DEBUG" if settings.debug else "INFO")
+    settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    settings.artifacts_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("ReturnRadar API initialized in %s environment", settings.environment)
+    yield
+    logger.info("ReturnRadar API shutting down")
+
+
+def create_app(custom_settings: Settings | None = None) -> FastAPI:
+    """Construct and configure the FastAPI application."""
+    settings = custom_settings or get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description=(
+            "AI-Powered Product Return Analytics and Return Intelligence Platform"
+        ),
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.middleware("http")
+    async def attach_correlation_id(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        req_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
+        token = correlation_id_var.set(req_id)
+        try:
+            response = await call_next(request)
+            response.headers["X-Correlation-ID"] = req_id
+            return response
+        finally:
+            correlation_id_var.reset(token)
+
+    @app.get("/health", tags=["system"])
+    @app.get(f"{settings.api_v1_prefix}/health", tags=["system"])
+    def health_check() -> dict[str, str]:
+        return {
+            "status": "healthy",
+            "service": settings.app_name,
+            "version": settings.app_version,
+            "environment": settings.environment,
+        }
+
+    return app
+
+
+app = create_app()
