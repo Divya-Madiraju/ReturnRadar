@@ -127,7 +127,7 @@ def seed_returns_operations_and_feedback(
     existing_returns = db.scalars(
         select(ReturnRequest).where(ReturnRequest.is_synthetic.is_(True))
     ).all()
-    if len(existing_returns) >= 40:
+    if existing_returns:
         return {"returns": len(existing_returns)}
 
     reasons_by_code: dict[str, ReturnReason] = ensure_default_return_reasons(db)
