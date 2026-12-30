@@ -19,6 +19,10 @@ from app.services.customer_intelligence import (
     compute_customer_intelligence,
     get_customer_return_history,
 )
+from app.services.financial_analytics import (
+    compute_financial_analytics,
+    compute_financial_timeseries,
+)
 from app.services.product_analytics import compute_product_analytics, get_product_drilldown
 from app.services.reason_analytics import compute_reason_analytics
 from app.services.supplier_analytics import compute_supplier_analytics, get_supplier_detail
@@ -106,3 +110,16 @@ def read_trend_analytics(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return compute_trend_analytics(db, filters=filters, granularity=granularity)
+
+
+@router.get("/financials")
+def read_financial_analytics(
+    period: str = Query(default="monthly", pattern="^(daily|weekly|monthly)$"),
+    filters: AnalyticsFilterParams = Depends(get_analytics_filters),
+    _: User = Depends(require_permissions("financials:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    data = compute_financial_analytics(db, filters)
+    data["timeseries"] = compute_financial_timeseries(db, filters=filters, period=period)
+    data["period"] = period
+    return data
