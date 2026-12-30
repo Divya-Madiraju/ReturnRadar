@@ -1,6 +1,7 @@
 """Module 6: Financial return intelligence separating gross refunds, recovery, and net impact."""
 
 from collections import defaultdict
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import func, select
@@ -212,3 +213,99 @@ def compute_financial_analytics(
         "category_breakdown": category_breakdown,
         "product_breakdown": product_breakdown[:20],
     }
+
+
+def _fin_bucket(dt: datetime, period: str) -> str:
+    u = dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+    if period == "daily":
+        return u.strftime("%Y-%m-%d")
+    if period == "weekly":
+        iso = u.isocalendar()
+        return f"{iso.year}-W{iso.week:02d}"
+    return u.strftime("%Y-%m")
+
+
+def compute_financial_timeseries(
+    db: Session,
+    *,
+    filters: AnalyticsFilterParams | None = None,
+    period: str = "monthly",
+) -> list[dict[str, Any]]:
+    """Build daily, weekly, or monthly financial impact summaries and cost trends."""
+    f = filters or AnalyticsFilterParams()
+
+    ord_stmt = (
+        select(Order.order_date, OrderItem.line_total)
+        .select_from(OrderItem)
+        .join(Order, OrderItem.order_id == Order.id)
+        .join(Product, OrderItem.product_id == Product.id)
+    )
+    ord_stmt = apply_order_filters(ord_stmt, f)
+    rev_by_period: dict[str, float] = defaultdict(float)
+    for r in db.execute(ord_stmt).all():
+        rev_by_period[_fin_bucket(r.order_date, period)] += float(r.line_total)
+
+    ret_stmt = (
+        select(
+            ReturnRequest.id.label("ret_id"),
+            ReturnRequest.requested_at,
+            ReturnItem.quantity,
+            ReturnItem.unit_price,
+            ReturnItem.recovery_value,
+            ReturnItem.processing_cost,
+        )
+        .select_from(ReturnItem)
+        .join(ReturnRequest, ReturnItem.return_request_id == ReturnRequest.id)
+        .join(Order, ReturnRequest.order_id == Order.id)
+        .join(Product, ReturnItem.product_id == Product.id)
+        .join(ReturnReason, ReturnItem.reason_id == ReturnReason.id)
+    )
+    ret_stmt = apply_return_filters(ret_stmt, f)
+    ret_rows = db.execute(ret_stmt).all()
+
+    ret_period_map: dict[Any, str] = {}
+    ret_val_p: dict[str, float] = defaultdict(float)
+    rec_val_p: dict[str, float] = defaultdict(float)
+    proc_p: dict[str, float] = defaultdict(float)
+    for r in ret_rows:
+        b = _fin_bucket(r.requested_at, period)
+        ret_period_map[r.ret_id] = b
+        ret_val_p[b] += float(r.unit_price) * int(r.quantity)
+        rec_val_p[b] += float(r.recovery_value)
+        proc_p[b] += float(r.processing_cost)
+
+    refund_p: dict[str, float] = defaultdict(float)
+    ship_p: dict[str, float] = defaultdict(float)
+    if ret_period_map:
+        ids = set(ret_period_map.keys())
+        for rfd in db.scalars(select(Refund).where(Refund.return_request_id.in_(ids))).all():
+            refund_p[ret_period_map[rfd.return_request_id]] += float(rfd.amount)
+        for shp in db.scalars(
+            select(ReturnShipment).where(ReturnShipment.return_request_id.in_(ids))
+        ).all():
+            ship_p[ret_period_map[shp.return_request_id]] += float(shp.shipping_cost) + float(
+                shp.reverse_logistics_cost
+            )
+
+    all_buckets = sorted(set(rev_by_period.keys()) | set(ret_val_p.keys()))
+    rows_out: list[dict[str, Any]] = []
+    for b in all_buckets:
+        rev = round(rev_by_period.get(b, 0.0), 2)
+        ret_v = round(ret_val_p.get(b, 0.0), 2)
+        rec_v = round(rec_val_p.get(b, 0.0), 2)
+        cost_v = round(proc_p.get(b, 0.0) + ship_p.get(b, 0.0), 2)
+        rfd_v = round(refund_p.get(b, 0.0), 2)
+        net_v = round(max(0.0, ret_v + cost_v - rec_v), 2)
+        rows_out.append(
+            {
+                "period": b,
+                "gross_revenue": rev,
+                "returned_value": ret_v,
+                "refund_expenditure": rfd_v,
+                "recoverable_value": rec_v,
+                "shipping_and_processing_cost": cost_v,
+                "net_economic_impact": net_v,
+                "net_impact_pct_of_revenue": round((net_v / rev * 100.0) if rev > 0 else 0.0, 2),
+            }
+        )
+    return rows_out
