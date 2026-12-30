@@ -4,13 +4,17 @@ from pathlib import Path
 
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import MetaData, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin, UUIDMixin, db_transaction
+from app.core.database import NAMING_CONVENTION, Base, TimestampMixin, UUIDMixin, db_transaction
 
 
-class _SampleRecord(UUIDMixin, TimestampMixin, Base):
+class _IsolatedBase(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class _SampleRecord(UUIDMixin, TimestampMixin, _IsolatedBase):
     __tablename__ = "sample_records"
     label: Mapped[str] = mapped_column(String(64), nullable=False)
 
