@@ -16,8 +16,8 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
 )
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TimestampMixin, UUIDMixin
@@ -31,7 +31,7 @@ class ProductCategory(UUIDMixin, TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("product_categories.id", ondelete="SET NULL")
+        Uuid(as_uuid=True), ForeignKey("product_categories.id", ondelete="SET NULL")
     )
     description: Mapped[str | None] = mapped_column(Text)
     default_return_window_days: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
@@ -84,13 +84,13 @@ class Product(UUIDMixin, TimestampMixin, Base):
     sku: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
     category_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("product_categories.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("product_categories.id", ondelete="RESTRICT"), nullable=False
     )
     brand_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("brands.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("brands.id", ondelete="RESTRICT"), nullable=False
     )
     supplier_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("suppliers.id", ondelete="RESTRICT"), nullable=False
     )
     batch_code: Mapped[str | None] = mapped_column(String(64), index=True)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -144,10 +144,10 @@ class Inventory(UUIDMixin, TimestampMixin, Base):
     )
 
     product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"), nullable=False
     )
     warehouse_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("warehouses.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("warehouses.id", ondelete="CASCADE"), nullable=False
     )
     available_qty: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     reserved_qty: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

@@ -17,8 +17,9 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    Uuid,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin, UUIDMixin
@@ -35,13 +36,13 @@ class CustomerFeedback(UUIDMixin, TimestampMixin, Base):
     )
 
     return_request_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("return_requests.id", ondelete="SET NULL"), index=True
+        Uuid(as_uuid=True), ForeignKey("return_requests.id", ondelete="SET NULL"), index=True
     )
     customer_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False
     )
     product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("products.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
@@ -63,13 +64,13 @@ class ProductReview(UUIDMixin, TimestampMixin, Base):
     __table_args__ = (CheckConstraint("rating BETWEEN 1 AND 5", name="valid_review_rating"),)
 
     product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("products.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     customer_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False
     )
     rating: Mapped[int] = mapped_column(Integer, nullable=False)
     title: Mapped[str | None] = mapped_column(String(160))
@@ -142,7 +143,7 @@ class AnomalyRecord(UUIDMixin, TimestampMixin, Base):
         DateTime(timezone=True), nullable=False, index=True
     )
     acknowledged_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
 
 
@@ -164,7 +165,7 @@ class RiskAssessment(UUIDMixin, TimestampMixin, Base):
         String(32), default="pending_review", nullable=False
     )
     assigned_investigator_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     resolution_notes: Mapped[str | None] = mapped_column(Text)
 
@@ -185,7 +186,7 @@ class Recommendation(UUIDMixin, TimestampMixin, Base):
     priority: Mapped[str] = mapped_column(String(24), default="medium", nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
     assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
 
 
@@ -196,7 +197,7 @@ class Notification(UUIDMixin, TimestampMixin, Base):
     __table_args__ = (Index("ix_notifications_user_read", "recipient_user_id", "is_read"),)
 
     recipient_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     alert_type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     severity: Mapped[str] = mapped_column(String(24), default="info", nullable=False)
