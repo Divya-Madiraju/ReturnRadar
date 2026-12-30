@@ -5,7 +5,7 @@ from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -20,19 +20,29 @@ from app.models.auth import Role, User
 
 @pytest.fixture()
 def db_session() -> Generator[Session, None, None]:
-    """Provide a clean transactional database session for API and service tests."""
+    """Provide a clean isolated database session for API and service tests."""
     use_pg = os.getenv("RETURNRADAR_USE_POSTGRES") == "1"
     if use_pg:
         url = get_settings().test_database_url
         engine = create_engine(url, pool_pre_ping=True)
+        with engine.begin() as conn:
+            existing = [
+                f'"{name}"'
+                for name in inspect(conn).get_table_names()
+                if name != "alembic_version"
+            ]
+            if existing:
+                conn.execute(
+                    text(f"TRUNCATE TABLE {', '.join(existing)} RESTART IDENTITY CASCADE")
+                )
     else:
         engine = create_engine(
             "sqlite+pysqlite:///:memory:",
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
         )
+        Base.metadata.create_all(bind=engine)
 
-    Base.metadata.create_all(bind=engine)
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     session = TestingSession()
     try:
