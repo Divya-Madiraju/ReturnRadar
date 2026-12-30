@@ -1,5 +1,6 @@
 """Analytics router package exposing shared filter metadata."""
 
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -14,6 +15,7 @@ from app.schemas.analytics import (
     get_analytics_filters,
 )
 from app.services.analytics_filters import get_filter_options
+from app.services.product_analytics import compute_product_analytics, get_product_drilldown
 from app.services.reason_analytics import compute_reason_analytics
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
@@ -34,3 +36,21 @@ def read_reason_analytics(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return compute_reason_analytics(db, filters)
+
+
+@router.get("/products")
+def read_product_analytics(
+    filters: AnalyticsFilterParams = Depends(get_analytics_filters),
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return compute_product_analytics(db, filters)
+
+
+@router.get("/products/{product_id}")
+def read_product_drilldown(
+    product_id: uuid.UUID,
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return get_product_drilldown(db, product_id)
