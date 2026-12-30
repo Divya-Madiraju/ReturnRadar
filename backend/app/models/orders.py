@@ -13,8 +13,8 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Uuid,
 )
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TimestampMixin, UUIDMixin
@@ -53,10 +53,10 @@ class Order(UUIDMixin, TimestampMixin, Base):
 
     order_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     customer_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
     )
     warehouse_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("warehouses.id", ondelete="SET NULL")
+        Uuid(as_uuid=True), ForeignKey("warehouses.id", ondelete="SET NULL")
     )
     sales_channel: Mapped[str] = mapped_column(
         String(48), default="web_store", nullable=False, index=True
@@ -95,10 +95,10 @@ class OrderItem(UUIDMixin, TimestampMixin, Base):
     )
 
     order_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("orders.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("orders.id", ondelete="CASCADE"), nullable=False
     )
     product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("products.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,

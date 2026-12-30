@@ -16,8 +16,9 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    Uuid,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TimestampMixin, UUIDMixin
@@ -62,16 +63,16 @@ class ReturnRequest(UUIDMixin, TimestampMixin, Base):
 
     return_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     order_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("orders.id", ondelete="RESTRICT"), nullable=False, index=True
+        Uuid(as_uuid=True), ForeignKey("orders.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     customer_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("customers.id", ondelete="RESTRICT"), nullable=False
     )
     primary_reason_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("return_reasons.id", ondelete="SET NULL"), index=True
+        Uuid(as_uuid=True), ForeignKey("return_reasons.id", ondelete="SET NULL"), index=True
     )
     assigned_agent_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     status: Mapped[str] = mapped_column(
         String(32), default="Requested", nullable=False, index=True
@@ -116,19 +117,19 @@ class ReturnItem(UUIDMixin, TimestampMixin, Base):
     )
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("return_requests.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     order_item_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("order_items.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("order_items.id", ondelete="RESTRICT"), nullable=False
     )
     product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
     reason_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("return_reasons.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("return_reasons.id", ondelete="RESTRICT"), nullable=False
     )
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -154,7 +155,7 @@ class Refund(UUIDMixin, TimestampMixin, Base):
     __table_args__ = (CheckConstraint("amount >= 0", name="non_negative_refund_amount"),)
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("return_requests.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
@@ -186,16 +187,16 @@ class Replacement(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "replacements"
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("return_requests.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     original_product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
     replacement_product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     fulfillment_cost: Mapped[Decimal] = mapped_column(
@@ -213,16 +214,16 @@ class Exchange(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "exchanges"
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("return_requests.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     original_product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
     new_product_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     price_difference: Mapped[Decimal] = mapped_column(
