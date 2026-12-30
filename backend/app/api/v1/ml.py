@@ -4,11 +4,17 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.rbac import require_permissions
+from app.ml.evaluation_charts import (
+    ChartName,
+    generate_all_ml_evaluation_charts,
+    get_or_generate_chart_path,
+)
 from app.ml.return_predictor import train_and_benchmark_return_models
 from app.models.auth import User
 from app.services.auth_service import record_audit_event
@@ -88,3 +94,31 @@ def read_risk_rankings(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return score_catalog_and_recent_orders(db, limit_orders=limit_orders)
+
+
+@router.post("/charts/generate")
+def render_evaluation_charts(
+    actor: User = Depends(require_permissions("ml:run")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    summary = generate_all_ml_evaluation_charts(db)
+    record_audit_event(
+        db,
+        actor_user_id=actor.id,
+        action="ml.evaluation_charts_generated",
+        entity_type="ml_charts",
+        entity_id="all",
+        details={"selected_model": summary["selected_model"]},
+    )
+    db.commit()
+    return summary
+
+
+@router.get("/charts/{chart_name}")
+def download_evaluation_chart(
+    chart_name: ChartName,
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    path = get_or_generate_chart_path(db, chart_name)
+    return FileResponse(path, media_type="image/png", filename=path.name)
