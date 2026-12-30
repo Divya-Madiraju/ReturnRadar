@@ -21,6 +21,7 @@ from app.services.customer_intelligence import (
 )
 from app.services.product_analytics import compute_product_analytics, get_product_drilldown
 from app.services.reason_analytics import compute_reason_analytics
+from app.services.supplier_analytics import compute_supplier_analytics, get_supplier_detail
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -76,3 +77,21 @@ def read_customer_history(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return get_customer_return_history(db, customer_id, viewer=current_user)
+
+
+@router.get("/suppliers")
+def read_supplier_analytics(
+    filters: AnalyticsFilterParams = Depends(get_analytics_filters),
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return compute_supplier_analytics(db, filters)
+
+
+@router.get("/suppliers/{supplier_id}")
+def read_supplier_detail(
+    supplier_id: uuid.UUID,
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return get_supplier_detail(db, supplier_id)
