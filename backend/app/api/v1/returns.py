@@ -1,14 +1,17 @@
 """Return request management, filtering, and lifecycle transition endpoints."""
 
 import uuid
+from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.exceptions import DomainNotFoundError
 from app.core.pagination import PageParams, PaginatedResponse
 from app.core.rbac import require_permissions
 from app.models.auth import User
+from app.models.returns import ReturnRequest
 from app.schemas.returns import (
     ExchangeCreate,
     ExchangeOut,
@@ -20,7 +23,7 @@ from app.schemas.returns import (
     ReturnRequestOut,
     ReturnStatusTransition,
 )
-from app.services import refund_service, resolution_service, return_service
+from app.services import refund_service, resolution_service, return_service, upload_service
 
 router = APIRouter(prefix="/returns", tags=["returns"])
 
@@ -135,4 +138,28 @@ def post_return_exchange(
 ) -> ExchangeOut:
     return resolution_service.create_exchange(
         db, return_id=return_id, payload=payload, actor=actor
+    )
+
+
+@router.get("/{return_id}/documents")
+def get_return_documents(
+    return_id: uuid.UUID,
+    _: User = Depends(require_permissions("returns:read")),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    req = db.get(ReturnRequest, return_id)
+    if req is None:
+        raise DomainNotFoundError("Return request not found")
+    return list(req.documentation_files or [])
+
+
+@router.post("/{return_id}/documents", status_code=201)
+async def upload_return_document(
+    return_id: uuid.UUID,
+    file: UploadFile = File(...),
+    actor: User = Depends(require_permissions("returns:write")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return await upload_service.attach_return_document(
+        db, return_id=return_id, file=file, actor=actor
     )
