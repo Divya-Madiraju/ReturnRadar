@@ -13,6 +13,7 @@ from app.api.v1.forecasting import router as forecasting_router
 from app.api.v1.inspections import router as inspections_router
 from app.api.v1.logistics import router as logistics_router
 from app.api.v1.ml import router as ml_router
+from app.api.v1.notifications import router as notifications_router
 from app.api.v1.orders import router as orders_router
 from app.api.v1.policies import router as policies_router
 from app.api.v1.reasons import router as reasons_router
@@ -33,6 +34,7 @@ api_v1_router.include_router(forecasting_router)
 api_v1_router.include_router(inspections_router)
 api_v1_router.include_router(logistics_router)
 api_v1_router.include_router(ml_router)
+api_v1_router.include_router(notifications_router)
 api_v1_router.include_router(orders_router)
 api_v1_router.include_router(policies_router)
 api_v1_router.include_router(reasons_router)
