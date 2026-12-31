@@ -4,6 +4,8 @@ import {
   Activity,
   CheckCircle2,
   Database,
+  Download,
+  HardDrive,
   KeyRound,
   Lock,
   RefreshCw,
@@ -14,7 +16,8 @@ import { apiClient, ApiError } from "../api/client";
 import { AppShell } from "../components/layout/AppShell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../context/AuthContext";
-import { formatDateTime, humanizeCode } from "../utils/format";
+import type { BackupSnapshotSummary } from "../types/api";
+import { formatDateTime, formatNumber, humanizeCode } from "../utils/format";
 
 interface HealthPayload {
   status: string;
@@ -24,11 +27,17 @@ interface HealthPayload {
 }
 
 export function SettingsPage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, hasPermission } = useAuth();
+  const canBackup = hasPermission("admin:backup");
 
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Backup state
+  const [backups, setBackups] = useState<BackupSnapshotSummary[]>([]);
+  const [backupBanner, setBackupBanner] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
 
   // Password rotation state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -54,9 +63,69 @@ export function SettingsPage() {
     }
   };
 
+  const loadBackups = async () => {
+    if (!canBackup) return;
+    try {
+      const res = await apiClient.admin.backups();
+      setBackups(res.items);
+    } catch {
+      // ignore initial backup probe errors for non-admin sessions
+    }
+  };
+
   useEffect(() => {
     void loadHealth();
-  }, []);
+    void loadBackups();
+  }, [canBackup]);
+
+  const handleCreateBackup = async () => {
+    setBackupBusy(true);
+    setBackupBanner(null);
+    try {
+      const snap = await apiClient.admin.createBackup();
+      setBackupBanner(
+        `Created backup snapshot ${snap.filename} (${formatNumber(snap.total_records)} records, SHA-256 ${snap.sha256_checksum.slice(0, 12)}...).`
+      );
+      await loadBackups();
+    } catch (err) {
+      setBackupBanner(err instanceof ApiError ? err.message : "Backup creation failed.");
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleVerifyBackup = async (filename: string) => {
+    setBackupBusy(true);
+    setBackupBanner(null);
+    try {
+      const res = await apiClient.admin.verifyBackup(filename);
+      setBackupBanner(
+        res.valid
+          ? `Checksum verified cleanly for ${filename} (${formatNumber(res.total_records)} records).`
+          : `Integrity check FAILED for ${filename}.`
+      );
+    } catch (err) {
+      setBackupBanner(err instanceof ApiError ? err.message : "Verification failed.");
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleDownloadBackup = async (filename: string) => {
+    try {
+      const blob = await apiClient.admin.downloadBackup(filename);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setBackupBanner(err instanceof ApiError ? err.message : "Download failed.");
+    }
+  };
 
   const handleRefreshSession = async () => {
     setRefreshing(true);
@@ -360,6 +429,97 @@ export function SettingsPage() {
             </li>
           </ul>
         </div>
+
+        {canBackup && (
+          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                  <HardDrive className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    System Backup & Snapshot Recovery
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Generate, verify (SHA-256), and export portable operational database snapshots
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => void handleCreateBackup()}
+                className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Database className="w-3.5 h-3.5" />
+                {backupBusy ? "Working..." : "Create Snapshot"}
+              </button>
+            </div>
+
+            {backupBanner && (
+              <div className="px-3.5 py-2 rounded border border-blue-200 bg-blue-50 text-xs text-blue-900">
+                {backupBanner}
+              </div>
+            )}
+
+            {backups.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No persisted snapshots yet. Click Create Snapshot to generate a verified archive.
+              </p>
+            ) : (
+              <div className="overflow-x-auto border border-slate-200 rounded">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200">
+                      <th className="px-3 py-2 font-semibold text-slate-700">Snapshot File</th>
+                      <th className="px-3 py-2 font-semibold text-slate-700">Created</th>
+                      <th className="px-3 py-2 font-semibold text-slate-700 text-right">Records</th>
+                      <th className="px-3 py-2 font-semibold text-slate-700">SHA-256 Digest</th>
+                      <th className="px-3 py-2 font-semibold text-slate-700 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {backups.map((b) => (
+                      <tr key={b.filename} className="hover:bg-slate-50">
+                        <td className="px-3 py-2 font-mono text-[11px] text-slate-900">
+                          {b.filename}
+                        </td>
+                        <td className="px-3 py-2 text-slate-600">
+                          {formatDateTime(b.created_at)}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {formatNumber(b.total_records)}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-slate-500">
+                          {b.sha256_checksum.slice(0, 16)}...
+                        </td>
+                        <td className="px-3 py-2 text-right space-x-2 whitespace-nowrap">
+                          <button
+                            type="button"
+                            disabled={backupBusy}
+                            onClick={() => void handleVerifyBackup(b.filename)}
+                            className="text-blue-700 hover:text-blue-900 font-medium"
+                          >
+                            Verify
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDownloadBackup(b.filename)}
+                            className="text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 font-medium"
+                          >
+                            <Download className="w-3 h-3" />
+                            Download
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </AppShell>
   );

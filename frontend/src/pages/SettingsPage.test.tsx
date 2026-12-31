@@ -22,9 +22,9 @@ describe("SettingsPage", () => {
         id: "u1",
         email: "ops@returnradar.io",
         full_name: "Ops Lead",
-        role: "operations_manager",
+        role: "admin",
         is_active: true,
-        permissions: ["analytics:read", "returns:write"],
+        permissions: ["analytics:read", "returns:write", "admin:backup"],
       },
     });
 
@@ -49,9 +49,53 @@ describe("SettingsPage", () => {
               id: "u1",
               email: "ops@returnradar.io",
               full_name: "Ops Lead",
-              role: "operations_manager",
+              role: "admin",
               is_active: true,
-              permissions: ["analytics:read", "returns:write"],
+              permissions: ["analytics:read", "returns:write", "admin:backup"],
+            }),
+            { status: 200 }
+          );
+        }
+        if (url.includes("/api/v1/admin/backup/verify") && init?.method === "POST") {
+          return new Response(
+            JSON.stringify({
+              valid: true,
+              filename: "snap_01.json",
+              expected_checksum: "abc123def456",
+              actual_checksum: "abc123def456",
+              counts_match: true,
+              total_records: 320,
+            }),
+            { status: 200 }
+          );
+        }
+        if (url.includes("/api/v1/admin/backup") && init?.method === "POST") {
+          return new Response(
+            JSON.stringify({
+              filename: "snap_01.json",
+              created_at: "2026-12-30T11:00:00Z",
+              created_by: "ops@returnradar.io",
+              size_bytes: 2048,
+              total_records: 320,
+              sha256_checksum: "abc123def4560000111122223333",
+            }),
+            { status: 201 }
+          );
+        }
+        if (url.includes("/api/v1/admin/backup")) {
+          return new Response(
+            JSON.stringify({
+              total: 1,
+              items: [
+                {
+                  filename: "snap_01.json",
+                  created_at: "2026-12-30T11:00:00Z",
+                  created_by: "ops@returnradar.io",
+                  size_bytes: 2048,
+                  total_records: 320,
+                  sha256_checksum: "abc123def4560000111122223333",
+                },
+              ],
             }),
             { status: 200 }
           );
@@ -99,6 +143,20 @@ describe("SettingsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Update Password" }));
     await waitFor(() =>
       expect(screen.getByText("Password updated successfully")).toBeInTheDocument()
+    );
+
+    expect(await screen.findByText("snap_01.json")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create Snapshot" }));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Created backup snapshot snap_01\.json \(320 records/i)
+      ).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Checksum verified cleanly for snap_01\.json/i)
+      ).toBeInTheDocument()
     );
   });
 });
