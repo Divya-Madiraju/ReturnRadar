@@ -13,6 +13,7 @@ import { RecommendationsPage } from "./pages/RecommendationsPage";
 import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnForecastingPage } from "./pages/ReturnForecastingPage";
 import { ReturnInspectionPage } from "./pages/ReturnInspectionPage";
+import { ReturnLogisticsPage } from "./pages/ReturnLogisticsPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
 import { RootCauseAnalysisPage } from "./pages/RootCauseAnalysisPage";
@@ -138,6 +139,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnInspectionPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/logistics"
+        element={
+          <ProtectedRoute>
+            <ReturnLogisticsPage />
           </ProtectedRoute>
         }
       />
