@@ -2,6 +2,8 @@ import type {
   AnalyticsFilters,
   AnomalyListResponse,
   AuditLogItem,
+  BackupSnapshotSummary,
+  BackupVerificationResult,
   CustomerHistoryResponse,
   CustomerIntelligenceResponse,
   CustomerItem,
@@ -502,5 +504,16 @@ export const apiClient = {
       request<PaginatedResponse<AuditLogItem>>(
         `/api/v1/admin/audit-logs${buildQueryString(params)}`
       ),
+    backups: () =>
+      request<{ total: number; items: BackupSnapshotSummary[] }>("/api/v1/admin/backup"),
+    createBackup: () =>
+      request<BackupSnapshotSummary>("/api/v1/admin/backup", { method: "POST" }),
+    downloadBackup: (filename: string) =>
+      downloadBlob(`/api/v1/admin/backup/${encodeURIComponent(filename)}/download`),
+    verifyBackup: (filename: string) =>
+      request<BackupVerificationResult>("/api/v1/admin/backup/verify", {
+        method: "POST",
+        body: JSON.stringify({ filename }),
+      }),
   },
 };

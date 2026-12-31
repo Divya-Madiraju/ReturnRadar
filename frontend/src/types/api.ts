@@ -926,3 +926,22 @@ export interface WarehouseItem {
   name: string;
   region: string;
 }
+
+export interface BackupSnapshotSummary {
+  filename: string;
+  created_at: string;
+  created_by?: string | null;
+  size_bytes: number;
+  total_records: number;
+  sha256_checksum: string;
+  table_counts?: Record<string, number>;
+}
+
+export interface BackupVerificationResult {
+  valid: boolean;
+  filename?: string;
+  expected_checksum: string;
+  actual_checksum: string;
+  counts_match: boolean;
+  total_records: number;
+}
