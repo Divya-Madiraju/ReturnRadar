@@ -12,6 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, correlation_id_var, get_logger
 from app.core.rate_limit import RateLimiter, RateLimitMiddleware
+from app.services.scheduler_service import AutomationScheduler
 
 logger = get_logger("returnradar.app")
 
@@ -23,8 +24,13 @@ async def lifespan(app: FastAPI):
     configure_logging("DEBUG" if settings.debug else "INFO")
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     settings.artifacts_dir.mkdir(parents=True, exist_ok=True)
+    scheduler = AutomationScheduler(interval_seconds=900)
+    app.state.scheduler = scheduler
+    if settings.environment != "test":
+        scheduler.start()
     logger.info("ReturnRadar API initialized in %s environment", settings.environment)
     yield
+    await scheduler.stop()
     logger.info("ReturnRadar API shutting down")
 
 

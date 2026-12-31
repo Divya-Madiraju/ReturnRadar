@@ -22,6 +22,7 @@ from app.services.notification_service import (
     mark_notification_read,
     run_automation_workflow,
 )
+from app.services.scheduler_service import get_schedule_status, run_scheduled_cycle
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -123,3 +124,32 @@ def execute_workflow(
     )
     db.commit()
     return res
+
+
+@router.get("/workflows/schedule")
+def read_workflow_schedule(
+    _: User = Depends(require_permissions("analytics:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return get_schedule_status(db)
+
+
+@router.post("/workflows/run-scheduled-cycle")
+def trigger_scheduled_cycle(
+    actor: User = Depends(require_permissions("ml:run")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    cycle = run_scheduled_cycle(db, trigger_type="manual_cycle")
+    record_audit_event(
+        db,
+        actor_user_id=actor.id,
+        action="automation.scheduled_cycle_executed",
+        entity_type="workflow_execution",
+        entity_id="scheduled_cycle",
+        details={
+            "workflows_run": cycle["workflows_run"],
+            "failed_count": cycle["failed_count"],
+        },
+    )
+    db.commit()
+    return cycle
