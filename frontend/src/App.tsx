@@ -8,6 +8,7 @@ import { CustomerFeedbackPage } from "./pages/CustomerFeedbackPage";
 import { CustomerIntelligencePage } from "./pages/CustomerIntelligencePage";
 import { FinancialAnalyticsPage } from "./pages/FinancialAnalyticsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
 import { RecommendationsPage } from "./pages/RecommendationsPage";
@@ -174,6 +175,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReportsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <NotificationsPage />
           </ProtectedRoute>
         }
       />
