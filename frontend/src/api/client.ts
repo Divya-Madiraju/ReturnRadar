@@ -2,6 +2,7 @@ import type {
   AnalyticsFilters,
   AnomalyListResponse,
   AuditLogItem,
+  CustomerHistoryResponse,
   CustomerIntelligenceResponse,
   CustomerItem,
   DashboardOverviewResponse,
@@ -230,6 +231,8 @@ export const apiClient = {
       request<CustomerIntelligenceResponse>(
         `/api/v1/analytics/customers${buildQueryString(filters)}`
       ),
+    customerDetail: (customerId: string) =>
+      request<CustomerHistoryResponse>(`/api/v1/analytics/customers/${customerId}`),
     suppliers: (filters?: AnalyticsFilters) =>
       request<SupplierAnalyticsResponse>(
         `/api/v1/analytics/suppliers${buildQueryString(filters)}`
