@@ -11,6 +11,7 @@ import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
 import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnForecastingPage } from "./pages/ReturnForecastingPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
+import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
 import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -93,6 +94,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnForecastingPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/risk-prediction"
+        element={
+          <ProtectedRoute>
+            <ReturnRiskPredictionPage />
           </ProtectedRoute>
         }
       />

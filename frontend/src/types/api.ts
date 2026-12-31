@@ -510,7 +510,13 @@ export interface SingleRiskPrediction {
   predicted_probability: number;
   risk_category: string;
   confidence_interval: [number, number];
-  contributing_factors: Array<{ feature: string; label: string; impact: number; direction: string }>;
+  contributing_factors: Array<{
+    feature: string;
+    label: string;
+    observed_value?: number;
+    probability_impact: number;
+    direction: string;
+  }>;
   predicted_at: string;
 }
 
