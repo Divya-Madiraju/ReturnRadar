@@ -5,6 +5,7 @@ import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
+import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -39,6 +40,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnManagementPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/return-analytics"
+        element={
+          <ProtectedRoute>
+            <ReturnAnalyticsPage />
           </ProtectedRoute>
         }
       />
