@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Bell, LogOut, Menu, Radar, X } from "lucide-react";
@@ -24,6 +24,15 @@ export function AppShell({
   const { user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-slate-950 text-slate-100">
@@ -115,6 +124,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex bg-slate-50">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:rounded focus:bg-blue-600 focus:text-white focus:text-xs focus:font-medium"
+      >
+        Skip to main content
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 sticky top-0 h-screen">
         {sidebarContent}
@@ -122,8 +137,14 @@ export function AppShell({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div
+            aria-hidden="true"
             className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileOpen(false)}
           />
@@ -165,7 +186,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+        <main id="main-content" className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
           {showFilterBar && <GlobalFilterBar />}
           {children}
         </main>

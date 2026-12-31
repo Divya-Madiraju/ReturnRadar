@@ -102,6 +102,15 @@ export function DataTable<T>({
                 return (
                   <th
                     key={col.key}
+                    aria-sort={
+                      sortable
+                        ? active
+                          ? sortAsc
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                        : undefined
+                    }
                     className={`px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 whitespace-nowrap ${
                       col.align === "right" ? "text-right" : "text-left"
                     }`}
@@ -134,10 +143,21 @@ export function DataTable<T>({
               visible.map((row) => (
                 <tr
                   key={keyExtractor(row)}
+                  tabIndex={onRowClick ? 0 : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onRowClick(row);
+                          }
+                        }
+                      : undefined
+                  }
                   className={
                     onRowClick
-                      ? "hover:bg-blue-50/50 cursor-pointer transition-colors"
+                      ? "hover:bg-blue-50/50 focus:bg-blue-50/60 focus:outline-none cursor-pointer transition-colors"
                       : "hover:bg-slate-50/70"
                   }
                 >
