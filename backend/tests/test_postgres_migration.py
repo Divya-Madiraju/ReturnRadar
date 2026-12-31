@@ -37,3 +37,12 @@ def test_postgres_has_all_migrated_tables() -> None:
         "recommendations",
     ):
         assert expected in tables
+
+    inspector = inspect(eng)
+    refund_indexes = {idx["name"] for idx in inspector.get_indexes("refunds")}
+    notif_indexes = {idx["name"] for idx in inspector.get_indexes("notifications")}
+    assert {"ix_refunds_request_status", "ix_refunds_status_processed"} <= refund_indexes
+    assert {
+        "ix_notifications_alert_type_read",
+        "ix_notifications_severity_created",
+    } <= notif_indexes

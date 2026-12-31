@@ -59,6 +59,7 @@ class ReturnRequest(UUIDMixin, TimestampMixin, Base):
     __table_args__ = (
         Index("ix_return_requests_status_req", "status", "requested_at"),
         Index("ix_return_requests_customer_req", "customer_id", "requested_at"),
+        Index("ix_return_requests_order_status", "order_id", "status"),
     )
 
     return_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
@@ -114,6 +115,7 @@ class ReturnItem(UUIDMixin, TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("quantity > 0", name="positive_return_item_qty"),
         Index("ix_return_items_product_reason", "product_id", "reason_id"),
+        Index("ix_return_items_request_product", "return_request_id", "product_id"),
     )
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
@@ -152,7 +154,11 @@ class Refund(UUIDMixin, TimestampMixin, Base):
     """Refund financial record separating gross payout, fees, and reverse logistics costs."""
 
     __tablename__ = "refunds"
-    __table_args__ = (CheckConstraint("amount >= 0", name="non_negative_refund_amount"),)
+    __table_args__ = (
+        CheckConstraint("amount >= 0", name="non_negative_refund_amount"),
+        Index("ix_refunds_request_status", "return_request_id", "status"),
+        Index("ix_refunds_status_processed", "status", "processed_at"),
+    )
 
     return_request_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),

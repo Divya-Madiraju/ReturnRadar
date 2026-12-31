@@ -194,7 +194,11 @@ class Notification(UUIDMixin, TimestampMixin, Base):
     """Automated operational/executive notification record."""
 
     __tablename__ = "notifications"
-    __table_args__ = (Index("ix_notifications_user_read", "recipient_user_id", "is_read"),)
+    __table_args__ = (
+        Index("ix_notifications_user_read", "recipient_user_id", "is_read"),
+        Index("ix_notifications_alert_type_read", "alert_type", "is_read"),
+        Index("ix_notifications_severity_created", "severity", "created_at"),
+    )
 
     recipient_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True

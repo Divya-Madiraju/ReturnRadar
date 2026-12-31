@@ -58,3 +58,16 @@ def test_db_transaction_commits_and_rolls_back() -> None:
     except RuntimeError:
         pass
     assert s2.rolled_back and not s2.committed
+
+
+def test_composite_performance_indexes_registered_in_metadata() -> None:
+    expected = {
+        "return_requests": "ix_return_requests_order_status",
+        "return_items": "ix_return_items_request_product",
+        "refunds": "ix_refunds_request_status",
+        "notifications": "ix_notifications_alert_type_read",
+        "audit_logs": "ix_audit_logs_action_created",
+    }
+    for table_name, index_name in expected.items():
+        table = Base.metadata.tables[table_name]
+        assert index_name in {idx.name for idx in table.indexes}
