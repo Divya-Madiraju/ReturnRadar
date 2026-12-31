@@ -13,6 +13,7 @@ import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnForecastingPage } from "./pages/ReturnForecastingPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
+import { RootCauseAnalysisPage } from "./pages/RootCauseAnalysisPage";
 import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -111,6 +112,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <AnomalyDetectionPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/root-causes"
+        element={
+          <ProtectedRoute>
+            <RootCauseAnalysisPage />
           </ProtectedRoute>
         }
       />
