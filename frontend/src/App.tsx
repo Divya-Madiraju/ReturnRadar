@@ -1,30 +1,58 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import type { ReactNode } from "react";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { GlobalFilterProvider } from "./context/FilterContext";
+import { PageLoadingState } from "./components/ui/FeedbackStates";
+import { LoginPage } from "./pages/LoginPage";
+import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 
-function ShellPlaceholder() {
-  return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="bg-white border border-slate-200 rounded-lg p-6 max-w-md w-full shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-          ReturnRadar BI Platform
-        </p>
-        <h1 className="text-xl font-bold text-slate-900 mt-1">
-          AI-Powered Return Intelligence
-        </h1>
-        <p className="text-sm text-slate-600 mt-2">
-          Enterprise analytics, ML return prediction, root-cause diagnostics, and reverse
-          logistics workspace initialized.
-        </p>
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+        <PageLoadingState label="Restoring session..." />
       </div>
-    </main>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <OverviewDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <ProtectedRoute>
+            <OverviewDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
   );
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<ShellPlaceholder />} />
-      </Routes>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <AuthProvider>
+        <GlobalFilterProvider>
+          <AppRoutes />
+        </GlobalFilterProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
