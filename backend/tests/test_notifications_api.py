@@ -64,3 +64,12 @@ def test_notifications_evaluate_read_and_workflow_endpoints(
     read_all = client.post("/api/v1/notifications/read-all", headers=an_headers)
     assert read_all.status_code == 200
     assert client.get("/api/v1/notifications", headers=an_headers).json()["unread_count"] == 0
+
+    sched = client.get("/api/v1/notifications/workflows/schedule", headers=an_headers)
+    assert sched.status_code == 200
+    assert "alert_rules_evaluation" in sched.json()["workflows"]
+
+    cycle = client.post("/api/v1/notifications/workflows/run-scheduled-cycle", headers=an_headers)
+    assert cycle.status_code == 200
+    assert cycle.json()["workflows_run"] == 4
+    assert cycle.json()["failed_count"] == 0
