@@ -20,7 +20,7 @@ logger = get_logger("returnradar.app")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize application runtime directories and logging on startup."""
-    settings = get_settings()
+    settings = getattr(app.state, "settings", None) or get_settings()
     configure_logging("DEBUG" if settings.debug else "INFO")
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     settings.artifacts_dir.mkdir(parents=True, exist_ok=True)
@@ -45,6 +45,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         ),
         lifespan=lifespan,
     )
+    app.state.settings = settings
 
     app.add_middleware(
         CORSMiddleware,
