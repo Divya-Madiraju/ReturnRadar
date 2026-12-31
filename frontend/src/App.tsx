@@ -21,6 +21,7 @@ import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 import { ReturnPolicyPage } from "./pages/ReturnPolicyPage";
 import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
 import { RootCauseAnalysisPage } from "./pages/RootCauseAnalysisPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
 import { UsersRolesPage } from "./pages/UsersRolesPage";
 
@@ -192,6 +193,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <UsersRolesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
           </ProtectedRoute>
         }
       />
