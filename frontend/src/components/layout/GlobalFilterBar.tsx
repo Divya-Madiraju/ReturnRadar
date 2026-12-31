@@ -147,7 +147,7 @@ export function GlobalFilterBar() {
             <option value="">All Statuses</option>
             {options?.statuses.map((st) => (
               <option key={st} value={st}>
-                {st}
+                {st.replace(/_/g, " ")}
               </option>
             ))}
           </select>
@@ -185,7 +185,7 @@ export function GlobalFilterBar() {
             <option value="">All Channels</option>
             {options?.channels.map((ch) => (
               <option key={ch} value={ch}>
-                {ch.replace("_", " ")}
+                {ch.replace(/_/g, " ")}
               </option>
             ))}
           </select>
