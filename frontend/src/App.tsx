@@ -5,6 +5,7 @@ import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
+import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -30,6 +31,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <OverviewDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/returns"
+        element={
+          <ProtectedRoute>
+            <ReturnManagementPage />
           </ProtectedRoute>
         }
       />
