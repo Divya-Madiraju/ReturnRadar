@@ -18,7 +18,7 @@ def test_github_actions_ci_workflow_valid() -> None:
     assert "push" in triggers and "pull_request" in triggers
 
     jobs = workflow.get("jobs", {})
-    assert {"backend-ci", "frontend-ci"} <= set(jobs.keys())
+    assert {"backend-ci", "frontend-ci", "e2e-playwright"} <= set(jobs.keys())
 
     backend = jobs["backend-ci"]
     assert backend["services"]["postgres"]["image"].startswith("postgres:16")
