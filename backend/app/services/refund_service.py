@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import DomainConflictError, DomainNotFoundError, DomainValidationError
+from app.core.redis_client import invalidate_analytics_cache
 from app.models.auth import User
 from app.models.catalog import Product
 from app.models.returns import Refund, ReturnRequest
@@ -118,6 +119,7 @@ def process_refund(
     )
     db.commit()
     db.refresh(refund)
+    invalidate_analytics_cache()
     return RefundOut.model_validate(refund)
 
 

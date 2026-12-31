@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import DomainNotFoundError, DomainValidationError
 from app.core.pagination import PageParams, PaginatedResponse, apply_sorting, paginate_query
+from app.core.redis_client import invalidate_analytics_cache
 from app.models.auth import User
 from app.models.catalog import Product
 from app.models.orders import Order, OrderItem
@@ -148,6 +149,7 @@ def create_return_request(
         details={"return_number": return_number, "policy_eligible": req.policy_eligible},
     )
     db.commit()
+    invalidate_analytics_cache()
     return get_return_request(db, req.id)
 
 
@@ -233,4 +235,5 @@ def transition_return_request(
         details={"from": prev, "to": payload.target_status},
     )
     db.commit()
+    invalidate_analytics_cache()
     return get_return_request(db, req.id)
