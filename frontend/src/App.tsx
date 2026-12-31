@@ -22,6 +22,7 @@ import { ReturnPolicyPage } from "./pages/ReturnPolicyPage";
 import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
 import { RootCauseAnalysisPage } from "./pages/RootCauseAnalysisPage";
 import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
+import { UsersRolesPage } from "./pages/UsersRolesPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -183,6 +184,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/users"
+        element={
+          <ProtectedRoute>
+            <UsersRolesPage />
           </ProtectedRoute>
         }
       />
