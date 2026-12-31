@@ -139,15 +139,20 @@ export interface ProductLeaderboardRow {
   category: string;
   brand: string;
   supplier: string;
+  batch_code?: string | null;
+  unit_price: number;
   sold_units: number;
   returned_units: number;
   return_rate_pct: number;
+  return_trend_delta_pct: number;
+  gross_revenue: number;
   returned_value: number;
-  recovery_value: number;
-  net_loss: number;
+  net_return_loss: number;
+  net_profit: number;
   defect_count: number;
+  quality_return_units: number;
   average_rating: number;
-  rate_delta_30d_pct: number;
+  top_reason: string;
   needs_investigation: boolean;
 }
 
@@ -285,23 +290,37 @@ export interface TrendAnalyticsResponse {
 }
 
 export interface ProductAnalyticsResponse {
+  products: ProductLeaderboardRow[];
   highest_return_products: ProductLeaderboardRow[];
   lowest_return_products: ProductLeaderboardRow[];
-  increasing_return_products: ProductLeaderboardRow[];
+  rising_return_products: ProductLeaderboardRow[];
+  recurring_defect_products: ProductLeaderboardRow[];
   investigation_candidates: ProductLeaderboardRow[];
   category_comparisons: Array<{
     category: string;
     sold_units: number;
     returned_units: number;
     return_rate_pct: number;
-    net_loss: number;
+    returned_value: number;
   }>;
   brand_comparisons: Array<{
     brand: string;
     sold_units: number;
     returned_units: number;
     return_rate_pct: number;
-    net_loss: number;
+    returned_value: number;
+  }>;
+}
+
+export interface ProductDrilldownResponse {
+  summary: ProductLeaderboardRow;
+  return_history: Array<{
+    return_number: string;
+    status: string;
+    requested_at: string;
+    quantity: number;
+    condition_reported: string;
+    reason: string;
   }>;
 }
 

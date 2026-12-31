@@ -20,6 +20,7 @@ import type {
   PolicyVersion,
   PolicyViolation,
   ProductAnalyticsResponse,
+  ProductDrilldownResponse,
   ProductItem,
   ReasonAnalyticsResponse,
   RecommendationListResponse,
@@ -224,7 +225,7 @@ export const apiClient = {
         `/api/v1/analytics/products${buildQueryString(filters)}`
       ),
     productDetail: (productId: string) =>
-      request<Record<string, unknown>>(`/api/v1/analytics/products/${productId}`),
+      request<ProductDrilldownResponse>(`/api/v1/analytics/products/${productId}`),
     customers: (filters?: AnalyticsFilters) =>
       request<CustomerIntelligenceResponse>(
         `/api/v1/analytics/customers${buildQueryString(filters)}`

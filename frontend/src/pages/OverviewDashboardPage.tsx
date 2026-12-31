@@ -241,7 +241,7 @@ export function OverviewDashboardPage() {
                         <td className="py-2 pr-3 text-slate-900 font-medium">{p.name}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{p.returned_units}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{formatPct(p.return_rate_pct)}</td>
-                        <td className="py-2 text-right tabular-nums">{formatCurrency(p.net_loss)}</td>
+                        <td className="py-2 text-right tabular-nums">{formatCurrency(p.net_return_loss)}</td>
                       </tr>
                     ))}
                   </tbody>
