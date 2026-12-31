@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
 import { AnomalyDetectionPage } from "./pages/AnomalyDetectionPage";
+import { CustomerFeedbackPage } from "./pages/CustomerFeedbackPage";
 import { CustomerIntelligencePage } from "./pages/CustomerIntelligencePage";
 import { FinancialAnalyticsPage } from "./pages/FinancialAnalyticsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -147,6 +148,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnLogisticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/feedback"
+        element={
+          <ProtectedRoute>
+            <CustomerFeedbackPage />
           </ProtectedRoute>
         }
       />
