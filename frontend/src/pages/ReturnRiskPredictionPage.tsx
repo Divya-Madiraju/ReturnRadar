@@ -47,13 +47,17 @@ export function ReturnRiskPredictionPage() {
     []
   );
 
+  const effectiveProductId =
+    productId ||
+    options?.products[0]?.value ||
+    data?.product_risk_rankings[0]?.product_id ||
+    "";
+
   useEffect(() => {
-    if (!productId && options?.products[0]) {
-      setProductId(options.products[0].value);
-    } else if (!productId && data?.product_risk_rankings[0]) {
-      setProductId(data.product_risk_rankings[0].product_id);
+    if (!productId && effectiveProductId) {
+      setProductId(effectiveProductId);
     }
-  }, [options, data, productId]);
+  }, [productId, effectiveProductId]);
 
   const handleTrain = async () => {
     setTraining(true);
@@ -73,12 +77,12 @@ export function ReturnRiskPredictionPage() {
 
   const handleSimulate = async (e: FormEvent) => {
     e.preventDefault();
-    if (!productId) return;
+    if (!effectiveProductId) return;
     setSimLoading(true);
     setSimError(null);
     try {
       const res = await apiClient.ml.predict({
-        product_id: productId,
+        product_id: effectiveProductId,
         order_quantity: quantity,
         delivery_duration_days: deliveryDays,
         shipping_carrier: carrier,
@@ -247,7 +251,7 @@ export function ReturnRiskPredictionPage() {
                     </label>
                     <select
                       id="sim-prod"
-                      value={productId}
+                      value={effectiveProductId}
                       onChange={(e) => setProductId(e.target.value)}
                       className="w-full h-8 px-2 border border-slate-200 rounded bg-white"
                       required
@@ -323,7 +327,7 @@ export function ReturnRiskPredictionPage() {
                   </select>
                   <button
                     type="submit"
-                    disabled={simLoading || !productId}
+                    disabled={simLoading || !effectiveProductId}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 hover:bg-blue-700 text-white font-medium disabled:opacity-50"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
