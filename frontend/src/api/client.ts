@@ -446,6 +446,10 @@ export const apiClient = {
       }),
     versions: (id: string) => request<PolicyVersion[]>(`/api/v1/policies/${id}/versions`),
     violations: () => request<PolicyViolation[]>("/api/v1/policies/violations"),
+    resolveViolation: (id: string) =>
+      request<PolicyViolation>(`/api/v1/policies/violations/${id}/resolve`, {
+        method: "PATCH",
+      }),
     evaluate: (payload: Record<string, unknown>) =>
       request<Record<string, unknown>>("/api/v1/policies/evaluate", {
         method: "POST",
