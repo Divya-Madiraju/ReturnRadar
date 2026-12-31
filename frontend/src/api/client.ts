@@ -386,6 +386,14 @@ export const apiClient = {
         body: JSON.stringify(payload),
       }),
     defects: () => request<DefectItem[]>("/api/v1/inspections/defects"),
+    uploadPhoto: (inspectionId: string, file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request<Record<string, unknown>>(`/api/v1/inspections/${inspectionId}/photos`, {
+        method: "POST",
+        body: form,
+      });
+    },
   },
 
   logistics: {
