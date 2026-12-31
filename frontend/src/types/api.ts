@@ -209,8 +209,13 @@ export interface DashboardOverviewResponse {
     customer_segmentation: Array<{
       segment: string;
       customer_count: number;
-      avg_return_rate_pct: number;
-      total_returned_value: number;
+      total_orders?: number;
+      total_returns?: number;
+      return_rate_pct?: number;
+      avg_return_rate_pct?: number;
+      net_clv_total?: number;
+      returned_value?: number;
+      total_returned_value?: number;
     }>;
     financial_impact: {
       gross_returned_value: number;
@@ -332,31 +337,47 @@ export interface CustomerIntelligenceRow {
   phone?: string | null;
   region: string;
   segment: string;
-  order_count: number;
-  return_count: number;
+  total_orders: number;
+  total_returns: number;
   return_rate_pct: number;
-  total_spent: number;
-  total_returned_value: number;
-  lifetime_value: number;
-  top_reason: string;
-  risk_indicator: string;
-  risk_explanation: string;
+  gross_clv: number;
+  returned_value: number;
+  net_clv: number;
+  top_return_reason: string;
+  satisfaction_indicator: number;
+  risk_indicator_level: string;
+  explainable_indicators: string[];
+  automated_action_taken: string;
 }
 
 export interface CustomerIntelligenceResponse {
   customers: CustomerIntelligenceRow[];
+  repeat_returners: CustomerIntelligenceRow[];
   segmentation: Array<{
     segment: string;
     customer_count: number;
-    avg_return_rate_pct: number;
-    total_returned_value: number;
+    total_orders: number;
+    total_returns: number;
+    return_rate_pct: number;
+    net_clv_total: number;
+    returned_value: number;
   }>;
-  retention_summary: {
-    total_customers: number;
-    repeat_returners: number;
-    high_attention_customers: number;
-    avg_clv: number;
+  summary: {
+    active_customers: number;
+    repeat_returner_count: number;
+    review_recommended_count: number;
   };
+}
+
+export interface CustomerHistoryResponse {
+  profile: CustomerIntelligenceRow;
+  return_history: Array<{
+    return_number: string;
+    status: string;
+    resolution_type: string;
+    requested_at: string;
+    reason: string;
+  }>;
 }
 
 export interface SupplierAnalyticsResponse {

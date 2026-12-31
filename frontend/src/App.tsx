@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
+import { CustomerIntelligencePage } from "./pages/CustomerIntelligencePage";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
@@ -57,6 +58,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ProductIntelligencePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers"
+        element={
+          <ProtectedRoute>
+            <CustomerIntelligencePage />
           </ProtectedRoute>
         }
       />
