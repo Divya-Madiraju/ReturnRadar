@@ -9,6 +9,7 @@ import { FinancialAnalyticsPage } from "./pages/FinancialAnalyticsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
+import { RecommendationsPage } from "./pages/RecommendationsPage";
 import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnForecastingPage } from "./pages/ReturnForecastingPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
@@ -120,6 +121,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <RootCauseAnalysisPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/recommendations"
+        element={
+          <ProtectedRoute>
+            <RecommendationsPage />
           </ProtectedRoute>
         }
       />
