@@ -61,6 +61,20 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         try:
             response = await call_next(request)
             response.headers["X-Correlation-ID"] = req_id
+            response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault(
+                "Referrer-Policy", "strict-origin-when-cross-origin"
+            )
+            response.headers.setdefault(
+                "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+            )
+            path = request.url.path
+            if path.startswith(f"{settings.api_v1_prefix}/auth") or path.startswith(
+                f"{settings.api_v1_prefix}/admin"
+            ):
+                response.headers.setdefault("Cache-Control", "no-store")
+                response.headers.setdefault("Pragma", "no-cache")
             return response
         finally:
             correlation_id_var.reset(token)
