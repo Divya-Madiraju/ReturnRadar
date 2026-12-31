@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
 import { CustomerIntelligencePage } from "./pages/CustomerIntelligencePage";
+import { FinancialAnalyticsPage } from "./pages/FinancialAnalyticsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
@@ -75,6 +76,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <SupplierAnalyticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/financials"
+        element={
+          <ProtectedRoute>
+            <FinancialAnalyticsPage />
           </ProtectedRoute>
         }
       />

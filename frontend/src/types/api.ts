@@ -432,9 +432,13 @@ export interface FinancialAnalyticsResponse {
   recovery_by_disposition: Record<string, number>;
   timeseries: Array<{
     period: string;
+    gross_revenue: number;
     returned_value: number;
+    refund_expenditure: number;
     recoverable_value: number;
-    net_impact: number;
+    shipping_and_processing_cost: number;
+    net_economic_impact: number;
+    net_impact_pct_of_revenue: number;
   }>;
   period: string;
 }
