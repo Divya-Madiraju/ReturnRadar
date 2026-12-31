@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
+import { AnomalyDetectionPage } from "./pages/AnomalyDetectionPage";
 import { CustomerIntelligencePage } from "./pages/CustomerIntelligencePage";
 import { FinancialAnalyticsPage } from "./pages/FinancialAnalyticsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -102,6 +103,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnRiskPredictionPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/anomalies"
+        element={
+          <ProtectedRoute>
+            <AnomalyDetectionPage />
           </ProtectedRoute>
         }
       />
