@@ -16,6 +16,7 @@ import { ReturnForecastingPage } from "./pages/ReturnForecastingPage";
 import { ReturnInspectionPage } from "./pages/ReturnInspectionPage";
 import { ReturnLogisticsPage } from "./pages/ReturnLogisticsPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
+import { ReturnPolicyPage } from "./pages/ReturnPolicyPage";
 import { ReturnRiskPredictionPage } from "./pages/ReturnRiskPredictionPage";
 import { RootCauseAnalysisPage } from "./pages/RootCauseAnalysisPage";
 import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
@@ -156,6 +157,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <CustomerFeedbackPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/policies"
+        element={
+          <ProtectedRoute>
+            <ReturnPolicyPage />
           </ProtectedRoute>
         }
       />
