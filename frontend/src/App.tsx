@@ -5,6 +5,7 @@ import { GlobalFilterProvider } from "./context/FilterContext";
 import { PageLoadingState } from "./components/ui/FeedbackStates";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
+import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
 import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
 
@@ -48,6 +49,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReturnAnalyticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products"
+        element={
+          <ProtectedRoute>
+            <ProductIntelligencePage />
           </ProtectedRoute>
         }
       />
