@@ -227,23 +227,61 @@ export interface DashboardOverviewResponse {
 
 export interface ReasonAnalyticsResponse {
   total_returned_units: number;
-  preventable_returned_units: number;
+  preventable_units: number;
   preventable_share_pct: number;
-  distribution: ReasonDistributionItem[];
-  category_matrix: Array<{ category: string; reasons: Record<string, number> }>;
-  top_product_reasons: Array<{
+  distribution: Array<ReasonDistributionItem & { share_pct?: number }>;
+  category_breakdown: Array<{
+    category: string;
+    total_returned_units: number;
+    top_reason: string;
+    top_reason_count: number;
+    reasons: Array<{ reason: string; count: number }>;
+  }>;
+  product_breakdown: Array<{
     sku: string;
     product_name: string;
     reason: string;
     count: number;
   }>;
-  monthly_trends: Array<Record<string, string | number>>;
-  recurring_surges: Array<{
+  monthly_trends: Array<{ month: string; total: number; by_reason: Record<string, number> }>;
+  recurring_issues: Array<{
     reason_code: string;
-    recent_30d: number;
-    prior_30d: number;
-    change_pct: number;
+    reason_name: string;
+    owner_domain: string;
+    recent_30d_count: number;
+    prior_30d_count: number;
+    growth_pct: number;
+    share_pct: number;
+    is_preventable: boolean;
   }>;
+}
+
+export interface TrendAnalyticsResponse {
+  granularity: string;
+  series: Array<{
+    period: string;
+    sold_units: number;
+    returned_units: number;
+    return_rate_pct: number;
+    returned_value: number;
+  }>;
+  weekday_seasonality: Array<{ day: string; returned_units: number }>;
+  festival_comparison: {
+    peak_holiday_months_returns: number;
+    regular_months_returns: number;
+  };
+  launch_cohort_analysis: {
+    first_60_days_returns: number;
+    mature_sku_returns: number;
+  };
+  period_comparison: {
+    current_30d_returned: number;
+    prior_30d_returned: number;
+    current_30d_return_rate_pct: number;
+    prior_30d_return_rate_pct: number;
+    rate_delta_pct: number;
+  };
+  category_trends: Array<{ month: string; categories: Record<string, number> }>;
 }
 
 export interface ProductAnalyticsResponse {

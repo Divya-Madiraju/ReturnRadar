@@ -33,6 +33,7 @@ import type {
   SingleRiskPrediction,
   SupplierAnalyticsResponse,
   TokenResponse,
+  TrendAnalyticsResponse,
   UserProfile,
   WarehouseItem,
   WorkflowExecutionItem,
@@ -237,7 +238,7 @@ export const apiClient = {
         `/api/v1/analytics/financials${buildQueryString({ ...filters, period })}`
       ),
     trends: (granularity: "daily" | "weekly" | "monthly" = "monthly", filters?: AnalyticsFilters) =>
-      request<Record<string, unknown>>(
+      request<TrendAnalyticsResponse>(
         `/api/v1/analytics/trends${buildQueryString({ ...filters, granularity })}`
       ),
   },
