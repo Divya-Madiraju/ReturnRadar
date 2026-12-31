@@ -97,6 +97,7 @@ class AuditLog(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "audit_logs"
     __table_args__ = (
         Index("ix_audit_logs_entity_created", "entity_type", "entity_id", "created_at"),
+        Index("ix_audit_logs_action_created", "action", "created_at"),
     )
 
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
