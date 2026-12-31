@@ -9,6 +9,7 @@ import { OverviewDashboardPage } from "./pages/OverviewDashboardPage";
 import { ProductIntelligencePage } from "./pages/ProductIntelligencePage";
 import { ReturnAnalyticsPage } from "./pages/ReturnAnalyticsPage";
 import { ReturnManagementPage } from "./pages/ReturnManagementPage";
+import { SupplierAnalyticsPage } from "./pages/SupplierAnalyticsPage";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -66,6 +67,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <CustomerIntelligencePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/suppliers"
+        element={
+          <ProtectedRoute>
+            <SupplierAnalyticsPage />
           </ProtectedRoute>
         }
       />
